@@ -4,6 +4,7 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import QtQuick.Dialogs
 
+
 Rectangle {
     id: root
     color: "#ffffff"
@@ -25,6 +26,20 @@ Rectangle {
     function applyColors() {
         root.settings.colorPattern = regexField.text
         root.settings.colorEnabled = regexField.text !== ""
+    }
+    // Linux: native/fallback ColorDialog is unreadable there, so use the in-app picker.
+    // Windows and macOS: the system color dialog.
+    readonly property bool useCustomColorPicker: Qt.platform.os === "linux"
+
+    function openBranchColorPicker() {
+        if (!root.settings) return
+        if (useCustomColorPicker) {
+            colorDialog.selectedColor = root.settings.branchColor
+            colorDialog.open()
+        } else {
+            nativeColorDialog.selectedColor = root.settings.branchColor
+            nativeColorDialog.open()
+        }
     }
 
     // Helper to build a field-extraction regex automatically for non-regex users
@@ -178,6 +193,30 @@ Rectangle {
         }
     }
 
+    component ChannelRow: RowLayout {
+        id: cr
+        property string label: ""
+        property int value: 0
+        signal moved(int v)
+        Layout.fillWidth: true
+        Label {
+            text: cr.label; color: "#6b7480"; font.pixelSize: 12
+            font.family: root.settings ? root.settings.appFont : "sans-serif"
+            Layout.preferredWidth: 14
+        }
+        ModernSlider {
+            Layout.fillWidth: true
+            from: 0; to: 255; stepSize: 1
+            value: cr.value
+            onMoved: cr.moved(Math.round(value))
+        }
+        Label {
+            text: cr.value; color: "#1c2128"; font.pixelSize: 12
+            font.family: root.settings ? root.settings.appFont : "sans-serif"
+            Layout.preferredWidth: 28; horizontalAlignment: Text.AlignRight
+        }
+    }
+
     // ---------------------------------------------------------------- content
     ScrollView {
         id: scroll
@@ -320,7 +359,7 @@ Rectangle {
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: { colorDialog.selectedColor = root.settings.branchColor; colorDialog.open() }
+                        onClicked: root.openBranchColorPicker()
                     }
                 }
             }
@@ -589,8 +628,139 @@ Rectangle {
     }
 
     ColorDialog {
-        id: colorDialog
+        id: nativeColorDialog
         title: "Branch color"
-        onAccepted: root.settings.branchColor = selectedColor
+        onAccepted: if (root.settings) root.settings.branchColor = selectedColor
+    }
+
+    Dialog {
+        id: colorDialog
+        property color selectedColor: "#333a44"
+        property color working: "#333a44"
+        property bool editingHex: false
+        title: "Branch color"
+        modal: true
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: 320
+        padding: 14
+        onAboutToShow: {
+            working = selectedColor
+            hexField.text = working.toString()
+        }
+        onWorkingChanged: {
+            if (!editingHex)
+                hexField.text = working.toString()
+        }
+        onAccepted: {
+            selectedColor = working
+            if (root.settings) root.settings.branchColor = working
+        }
+
+        background: Rectangle { color: "#ffffff"; radius: 8; border.color: "#d9dde3" }
+        header: Label {
+            text: colorDialog.title
+            color: "#1c2128"; font.bold: true; font.pixelSize: 15
+            font.family: root.settings ? root.settings.appFontBold : "sans-serif"
+            leftPadding: 14; topPadding: 14; rightPadding: 14
+        }
+
+        contentItem: ColumnLayout {
+            spacing: 12
+
+            Rectangle {
+                Layout.fillWidth: true; Layout.preferredHeight: 40
+                radius: 6; color: colorDialog.working; border.color: "#b9c0c9"
+            }
+
+            Flow {
+                Layout.fillWidth: true
+                spacing: 6
+                Repeater {
+                    model: ["#1c2128", "#333a44", "#6b7480", "#d62728", "#ff7f0e", "#e6b800",
+                            "#2ca02c", "#17becf", "#2f6fed", "#7b3fe4", "#e377c2", "#8c564b"]
+                    delegate: Rectangle {
+                        id: swatch
+                        required property string modelData
+                        width: 24; height: 24; radius: 5
+                        color: modelData
+                        border.color: colorDialog.working.toString().toLowerCase() === modelData ? "#2f6fed" : "#b9c0c9"
+                        border.width: colorDialog.working.toString().toLowerCase() === modelData ? 2 : 1
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: colorDialog.working = swatch.modelData
+                        }
+                    }
+                }
+            }
+
+            ChannelRow {
+                label: "R"; value: Math.round(colorDialog.working.r * 255)
+                onMoved: (v) => colorDialog.working = Qt.rgba(v / 255, colorDialog.working.g, colorDialog.working.b, 1)
+            }
+            ChannelRow {
+                label: "G"; value: Math.round(colorDialog.working.g * 255)
+                onMoved: (v) => colorDialog.working = Qt.rgba(colorDialog.working.r, v / 255, colorDialog.working.b, 1)
+            }
+            ChannelRow {
+                label: "B"; value: Math.round(colorDialog.working.b * 255)
+                onMoved: (v) => colorDialog.working = Qt.rgba(colorDialog.working.r, colorDialog.working.g, v / 255, 1)
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Label {
+                    text: "Hex"; color: "#6b7480"; font.pixelSize: 12
+                    font.family: root.settings ? root.settings.appFont : "sans-serif"
+                    Layout.preferredWidth: 30
+                }
+                ModernTextField {
+                    id: hexField
+                    Layout.fillWidth: true
+                    font.pixelSize: 12
+                    font.family: root.settings ? root.settings.appFont : "sans-serif"
+                    padding: 6
+                    selectByMouse: true
+                    text: "#333a44"
+                    background: Rectangle {
+                        radius: 4; color: "#ffffff"
+                        border.color: hexField.activeFocus ? "#2f6fed" : "#d9dde3"
+                    }
+                    onTextEdited: {
+                        if (/^#?[0-9a-fA-F]{6}$/.test(text)) {
+                            colorDialog.editingHex = true
+                            colorDialog.working = text.charAt(0) === "#" ? text : "#" + text
+                            colorDialog.editingHex = false
+                        }
+                    }
+                    onEditingFinished: {
+                        if (/^#?[0-9a-fA-F]{6}$/.test(text)) {
+                            colorDialog.editingHex = true
+                            colorDialog.working = text.charAt(0) === "#" ? text : "#" + text
+                            colorDialog.editingHex = false
+                        }
+                        text = colorDialog.working.toString()
+                    }
+                    onAccepted: colorDialog.accept()
+                }
+            }
+        }
+
+        footer: Item {
+            implicitHeight: 52
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 14
+                anchors.rightMargin: 14
+                anchors.bottomMargin: 14
+                anchors.topMargin: 4
+                spacing: 8
+                Item { Layout.fillWidth: true }
+                SoftButton { text: "Cancel"; onClicked: colorDialog.reject() }
+                SoftButton { text: "OK"; primary: true; onClicked: colorDialog.accept() }
+            }
+        }
     }
 }
+
