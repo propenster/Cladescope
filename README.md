@@ -1,5 +1,7 @@
 <p align="center"><img src="docs/img/logo-banner.png" alt="Cladescope" width="720"></p>
 
+<p align="center"><a href="https://doi.org/10.5281/zenodo.24764999"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.24764999.svg" alt="DOI"></a></p>
+
 # Cladescope
 
 **A fast, cross-platform desktop viewer for phylogenetic trees of any size.**
@@ -16,7 +18,7 @@ Cladescope opens Newick and NEXUS trees from a handful of tips to tens of thousa
 - **Coloring**: by regular expression on tip names, or by an imported metadata column. Or color by hand: drag a box around tips (the select tool, or Ctrl/Cmd+drag), click **Color…**, pick a swatch. Search matches can be picked and colored the same way. Turn on **Fill label background** to color a band behind the labels instead (as in poster figures). Hand colors appear in the legend and in every export.
 - **Metadata import**: CSV/TSV; the column that best matches the tip names is used as the key automatically.
 - **Branch support**: shows bootstrap or posterior values from numeric node labels, IQ-TREE style labels such as `87.5/99`, and BEAST/MrBayes `[&posterior=…]` annotations.
-- **Search** for tips, and a choice of ten label fonts.
+- **Search** for tips, and more than a dozen label fonts.
 - **Editing**: reroot on a branch, midpoint rooting, extract a clade (optionally into a new window), highlight clades, undo (last 10 edits).
 - **Axis break** for trees dominated by a single very long branch, so the rest of the tree stays readable.
 - **Export**: SVG, PDF and PNG figures, optionally including the current selection.
@@ -29,7 +31,7 @@ Screenshots of Cladescope in use. Click an image to see it at full size.
 |---|---|
 | [<img src="docs/screenshots/01-rectangular-color-by-year.png" width="420">](docs/screenshots/01-rectangular-color-by-year.png)<br>**Rectangular phylogram**, colored by a pattern on the tip names, with an automatic legend. | [<img src="docs/screenshots/02-circular-color-by-year.png" width="420">](docs/screenshots/02-circular-color-by-year.png)<br>**Circular layout** of the same tree: one click in the layout menu. |
 | [<img src="docs/screenshots/03-manual-color.png" width="420">](docs/screenshots/03-manual-color.png)<br>**Color by hand**: box-select tips, then pick a color. | [<img src="docs/screenshots/030-manual-color.png" width="420">](docs/screenshots/030-manual-color.png)<br>**Hand colors** shown in the legend and kept in exports. |
-| [<img src="docs/screenshots/04-circular-with-new-fonts.png" width="420">](docs/screenshots/04-circular-with-new-fonts.png)<br>**Ten label fonts** to choose from. | [<img src="docs/screenshots/05-automatic-grouping.png" width="420">](docs/screenshots/05-automatic-grouping.png)<br>**Automatic grouping** of tips from a pattern. |
+| [<img src="docs/screenshots/04-circular-with-new-fonts.png" width="420">](docs/screenshots/04-circular-with-new-fonts.png)<br>**A choice of label fonts**, from sans and serif to monospace. | [<img src="docs/screenshots/05-automatic-grouping.png" width="420">](docs/screenshots/05-automatic-grouping.png)<br>**Automatic grouping** of tips from a pattern. |
 | [<img src="docs/screenshots/050-automatic-grouping-year.png" width="420">](docs/screenshots/050-automatic-grouping-year.png)<br>**Group by year**, picked from the tip names. | [<img src="docs/screenshots/051-automatic-grouping-split-by-field.png" width="420">](docs/screenshots/051-automatic-grouping-split-by-field.png)<br>**Split names by a delimiter** and color by a chosen field. |
 | [<img src="docs/screenshots/06-automatic-grouping-by-2nd-field-location.png" width="420">](docs/screenshots/06-automatic-grouping-by-2nd-field-location.png)<br>**Group by the second field** (here the location). | [<img src="docs/screenshots/060-export-as-figure-svg-pdf-png.png" width="420">](docs/screenshots/060-export-as-figure-svg-pdf-png.png)<br>**Export figures** as SVG, PDF or PNG. |
 
@@ -74,10 +76,13 @@ cmake -S . -B build -DCLADESCOPE_BUILD_TESTS=ON && cmake --build build && ctest 
 
 See [tests/README.md](tests/README.md).
 
+## Known Issues
+**Linux on WSL:** the file dialog can be hard to read there. Drag a file onto the window, or run `Cladescope tree.nwk`.
+
 ## Citing
 
-Use the "Cite this repository" button on GitHub (it reads `CITATION.cff`). A Zenodo DOI will be added here with the first release.
+If you use Cladescope in your work, please cite it. See [CITATION.cff](CITATION.cff) or use the **Cite this repository** button on GitHub. DOI: [10.5281/zenodo.24764999](https://doi.org/10.5281/zenodo.24764999)
 
 ## Contributing and license
 
-Bug reports and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Released under the [MIT license](LICENSE).
+Bug reports and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Released under the [MIT license](LICENSE.md).

@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use Cladescope, please cite it as below."
+title: "Cladescope: a desktop phylogenetic tree viewer"
+type: software
+version: 0.1.0
+date-released: "2026-12-02"
+license: MIT
+doi: "10.5281/zenodo.24764999"
+repository-code: "https://github.com/propenster/Cladescope"
+url: "https://github.com/propenster/Cladescope"
+abstract: "Cladescope is a fast desktop viewer for phylogenetic trees with metadata coloring, search, and figure export."
+keywords:
+  - phylogenetics
+  - phylogenetic tree
+  - visualization
+  - Newick
+authors:
+  - family-names: "Olusegun"
+    given-names: "Faith Emmanuel"
+    orcid: "https://orcid.org/0009-0003-8373-1254"
+    affiliation: "Iowa State University"
